@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>FlavorSpot | Nearby Food & Review Hub</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #0a0000 0%, #1a0000 50%, #0a0000 100%);
+            color: #fff;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Animated 3D Background Effect */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 20% 50%, rgba(255,0,0,0.15) 0%, transparent 50%),
+                        repeating-linear-gradient(45deg, rgba(255,0,0,0.05) 0px, rgba(255,0,0,0.05) 2px, transparent 2px, transparent 8px);
+            pointer-events: none;
+            z-index: 0;
+            animation: bgPulse 8s ease-in-out infinite;
+        }
+
+        @keyframes bgPulse {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+
+        .app-container {
+            position: relative;
+            z-index: 1;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1rem 2rem 2rem;
+        }
+
+        /* 3D Header */
+        header {
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 1.5rem 2rem;
+            margin-bottom: 2rem;
+            border: 1px solid rgba(255, 0, 0, 0.3);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5), 0 0 20px rgba(255,0,0,0.3);
+            transform-style: preserve-3d;
+            transform: perspective(1000px) rotateX(2deg);
+            transition: transform 0.3s;
+        }
+
+        header:hover {
+            transform: perspective(1000px) rotateX(0deg);
+            box-shadow: 0 25px 50px rgba(255,0,0,0.4);
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: baseline;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .logo-icon {
+            font-size: 2.5rem;
+            color: #ff3333;
+            filter: drop-shadow(0 0 15px rgba(255,0,0,0.6));
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-5px); }
+        }
+
+        .logo-area h1 {
+            font-size: 2.5rem;
+            font-weight: 900;
+            font-family: 'Orbitron', monospace;
+            background: linear-gradient(135deg, #ff3333, #cc0000, #ff6666);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 20px rgba(255,0,0,0.5);
+            letter-spacing: 2px;
+        }
+
+        .tagline {
+            font-size: 0.85rem;
+            background: rgba(255,0,0,0.2);
+            padding: 0.3rem 1rem;
+            border-radius: 20px;
+            color: #ff6666;
+            font-weight: 500;
+            border: 1px solid rgba(255,0,0,0.3);
+        }
+
+        .location-btn {
+            background: linear-gradient(135deg, #ff3333, #cc0000);
+            border: none;
+            padding: 0.8rem 1.8rem;
+            border-radius: 50px;
+            color: white;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 5px 20px rgba(255,0,0,0.4);
+            font-family: 'Orbitron', monospace;
+        }
+
+        .location-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 30px rgba(255,0,0,0.6);
+        }
+
+        /* Filters Panel - 3D Style */
+        .filters-panel {
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            border: 1px solid rgba(255,0,0,0.4);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            transform-style: preserve-3d;
+            transform: translateZ(10px);
+        }
+
+        .filters-panel h3 {
+            font-size: 1.3rem;
+            margin-bottom: 1rem;
+            color: #ff6666;
+            font-family: 'Orbitron', monospace;
+        }
+
+        .filter-group {
+            margin-bottom: 1.2rem;
+            padding: 0.8rem;
+            background: rgba(255,0,0,0.05);
+            border-radius: 15px;
+        }
+
+        .filter-group label {
+            font-weight: 700;
+            margin-right: 1rem;
+            display: inline-block;
+            min-width: 100px;
+            color: #ff9999;
+        }
+
+        .budget-btns, .foodtype-btns {
+            display: inline-flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+        }
+
+        .filter-budget, .filter-foodtype {
+            background: rgba(30, 0, 0, 0.8);
+            border: 1px solid #ff3333;
+            padding: 0.5rem 1.2rem;
+            border-radius: 25px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: #fff;
+        }
+
+        .filter-budget.active, .filter-foodtype.active {
+            background: linear-gradient(135deg, #ff3333, #cc0000);
+            box-shadow: 0 0 15px rgba(255,0,0,0.5);
+            border-color: #ff6666;
+        }
+
+        /* Food Type Boxes */
+        .food-boxes {
+            display: flex;
+            gap: 1.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .food-box {
+            flex: 1;
+            background: linear-gradient(135deg, rgba(255,0,0,0.1), rgba(0,0,0,0.8));
+            border: 2px solid #ff3333;
+            border-radius: 15px;
+            padding: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+
+        .food-box.active {
+            background: linear-gradient(135deg, rgba(255,51,51,0.3), rgba(204,0,0,0.2));
+            border-color: #ff6666;
+            box-shadow: 0 0 20px rgba(255,0,0,0.4);
+            transform: scale(1.02);
+        }
+
+        .food-box h4 {
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+            color: #ff6666;
+        }
+
+        .dish-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 0.8rem;
+            justify-content: center;
+        }
+
+        .dish-tag {
+            background: rgba(255,0,0,0.2);
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            color: #ff9999;
+        }
+
+        /* Restaurant Cards - 3D */
+        .restaurants-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1rem;
+        }
+
+        .restaurant-card {
+            background: linear-gradient(135deg, rgba(20,0,0,0.9), rgba(0,0,0,0.9));
+            border-radius: 20px;
+            overflow: hidden;
+            transition: all 0.4s;
+            border: 1px solid rgba(255,0,0,0.3);
+            transform-style: preserve-3d;
+            transform: translateZ(0);
+            cursor: pointer;
+        }
+
+        .restaurant-card:hover {
+            transform: translateY(-10px) rotateX(5deg);
+            box-shadow: 0 20px 40px rgba(255,0,0,0.3);
+            border-color: #ff3333;
+        }
+
+        .card-img {
+            height: 160px;
+            background: linear-gradient(135deg, #ff3333, #660000);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card-img::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.2) 0%, transparent 70%);
+            animation: rotate 8s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* Attractive Review Box */
+        .review-submission-box {
+            background: linear-gradient(135deg, rgba(255,0,0,0.1), rgba(0,0,0,0.9));
+            border-radius: 25px;
+            padding: 2rem;
+            margin: 2rem 0;
+            border: 2px solid #ff3333;
+            box-shadow: 0 0 30px rgba(255,0,0,0.3);
+            animation: glowPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes glowPulse {
+            0%, 100% { box-shadow: 0 0 20px rgba(255,0,0,0.3); }
+            50% { box-shadow: 0 0 40px rgba(255,0,0,0.6); }
+        }
+
+        .review-submission-box h3 {
+            font-size: 1.8rem;
+            margin-bottom: 1.5rem;
+            text-align: center;
+            font-family: 'Orbitron', monospace;
+            color: #ff6666;
+        }
+
+        .review-form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .review-form-grid input, .review-form-grid select, .review-form-grid textarea {
+            background: rgba(0,0,0,0.7);
+            border: 1px solid #ff3333;
+            padding: 0.8rem;
+            border-radius: 12px;
+            color: white;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .review-form-grid textarea {
+            grid-column: span 2;
+            resize: vertical;
+        }
+
+        .rating-group {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .star-input {
+            display: flex;
+            gap: 0.3rem;
+        }
+
+        .star-input span {
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #666;
+            transition: 0.2s;
+        }
+
+        .star-input span.active {
+            color: #ff3333;
+            text-shadow: 0 0 10px #ff3333;
+        }
+
+        .submit-review-btn {
+            background: linear-gradient(135deg, #ff3333, #cc0000);
+            border: none;
+            padding: 1rem;
+            border-radius: 50px;
+            color: white;
+            font-weight: bold;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 1rem;
+            width: 100%;
+        }
+
+        .reviews-container {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            max-height: 500px;
+            overflow-y: auto;
+            margin-top: 2rem;
+        }
+
+        .review-card {
+            background: rgba(0,0,0,0.7);
+            border-left: 5px solid #ff3333;
+            border-radius: 15px;
+            padding: 1rem;
+            transition: 0.3s;
+        }
+
+        .review-card:hover {
+            transform: translateX(10px);
+            background: rgba(255,0,0,0.1);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.9);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #1a0000, #000);
+            border-radius: 25px;
+            max-width: 500px;
+            width: 90%;
+            padding: 2rem;
+            border: 2px solid #ff3333;
+        }
+
+        @media (max-width: 768px) {
+            .app-container { padding: 1rem; }
+            .review-form-grid { grid-template-columns: 1fr; }
+            .review-form-grid textarea { grid-column: span 1; }
+            .food-boxes { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <header>
+            <div class="logo-area">
+                <i class="fas fa-fire logo-icon"></i>
+                <h1>BLAZE SPOT</h1>
+                <span class="tagline">🔥 Nearby Food & Review Hub 🔥</span>
+            </div>
+            <div class="location-trigger">
+                <button id="getLocationBtn" class="location-btn"><i class="fas fa-map-marker-alt"></i> IGNITE LOCATION</button>
+                <div id="locationStatus" class="location-status" style="margin-top: 8px; color: #ff9999;">📍 Location not activated</div>
+            </div>
+        </header>
+
+        <main>
+            <div class="filters-panel">
+                <h3><i class="fas fa-sliders-h"></i> REFINE YOUR HUNGER</h3>
+                <div class="filter-group">
+                    <label>💰 BUDGET RANGE:</label>
+                    <div class="budget-btns">
+                        <button data-budget="all" class="filter-budget active">ALL</button>
+                        <button data-budget="affordable" class="filter-budget">AFFORDABLE ($200-$500)</button>
+                        <button data-budget="modern" class="filter-budget">MODERN ($500-$1000)</button>
+                        <button data-budget="premium" class="filter-budget">PREMIUM ($1000+)</button>
+                    </div>
+                </div>
+                
+                <div class="filter-group">
+                    <label>🍽️ FOOD TYPE:</label>
+                    <div class="food-boxes">
+                        <div class="food-box" data-foodtype="veg">
+                            <h4>🌱 VEG</h4>
+                            <div class="dish-list">
+                                <span class="dish-tag">Paneer Butter Masala</span>
+                                <span class="dish-tag">Gobi Manchurian</span>
+                                <span class="dish-tag">Dosa</span>
+                                <span class="dish-tag">Veg Biryani</span>
+                                <span class="dish-tag">Mushroom Curry</span>
+                            </div>
+                        </div>
+                        <div class="food-box" data-foodtype="nonveg">
+                            <h4>🍗 NON-VEG</h4>
+                            <div class="dish-list">
+                                <span class="dish-tag">Chicken Biryani</span>
+                                <span class="dish-tag">Egg Fried Rice</span>
+                                <span class="dish-tag">Butter Chicken</span>
+                                <span class="dish-tag">Mutton Rogan Josh</span>
+                                <span class="dish-tag">Fish Curry</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="filter-group">
+                    <label>⭐ MIN RATING:</label>
+                    <select id="ratingFilter" style="background: #330000; border: 1px solid #ff3333; color: white; padding: 0.5rem; border-radius: 10px;">
+                        <option value="0">ANY RATING</option>
+                        <option value="4">4.0+ ⭐</option>
+                        <option value="3.5">3.5+ ⭐</option>
+                        <option value="3">3.0+ ⭐</option>
+                    </select>
+                </div>
+                <button id="resetFiltersBtn" class="reset-filters" style="background: rgba(255,0,0,0.2); border: 1px solid #ff3333; padding: 0.5rem 1rem; border-radius: 25px; color: #ff6666; cursor: pointer;">RESET FILTERS</button>
+            </div>
+
+            <section class="restaurants-section">
+                <div class="section-header">
+                    <h2 style="color: #ff6666;"><i class="fas fa-store"></i> 🔥 NEARBY RESTAURANTS</h2>
+                    <span id="restaurantCount"></span>
+                </div>
+                <div id="restaurantsList" class="restaurants-grid">
+                    <div class="loading-placeholder" style="text-align: center; padding: 2rem;">📍 TAP "IGNITE LOCATION" TO FIND SPOTS NEAR YOU 🔥</div>
+                </div>
+            </section>
+
+            <!-- ATTRACTIVE REVIEW BOX -->
+            <div class="review-submission-box">
+                <h3><i class="fas fa-pen-fancy"></i> SPILL THE TEA! 🔥</h3>
+                <div class="review-form-grid">
+                    <select id="reviewRestaurantSelect" style="grid-column: span 2;">
+                        <option value="">SELECT RESTAURANT</option>
+                    </select>
+                    <input type="text" id="reviewerName" placeholder="YOUR NAME (or leave blank for anonymous)">
+                    <div class="rating-group">
+                        <span>😋 TASTE:</span>
+                        <div class="star-input" id="tasteStars">
+                            <span data-value="1">☆</span><span data-value="2">☆</span><span data-value="3">☆</span><span data-value="4">☆</span><span data-value="5">☆</span>
+                        </div>
+                    </div>
+                    <div class="rating-group">
+                        <span>💰 PRICE:</span>
+                        <div class="star-input" id="priceStars">
+                            <span data-value="1">☆</span><span data-value="2">☆</span><span data-value="3">☆</span><span data-value="4">☆</span><span data-value="5">☆</span>
+                        </div>
+                    </div>
+                    <div class="rating-group">
+                        <span>🪑 AMBIENCE:</span>
+                        <div class="star-input" id="ambienceStars">
+                            <span data-value="1">☆</span><span data-value="2">☆</span><span data-value="3">☆</span><span data-value="4">☆</span><span data-value="5">☆</span>
+                        </div>
+                    </div>
+                    <textarea id="reviewText" rows="3" placeholder="🔥 DROP YOUR REVIEW HERE! e.g., 'Best biryani near campus 🔥'"></textarea>
+                    <div class="rating-group" style="grid-column: span 2;">
+                        <label><input type="checkbox" id="anonymousCheck"> 🕵️ POST ANONYMOUSLY</label>
+                        <label><input type="file" id="reviewPhoto" accept="image/*"> 📸 UPLOAD PHOTO</label>
+                    </div>
+                    <div id="photoPreview" style="grid-column: span 2;"></div>
+                </div>
+                <button id="submitReviewBtn" class="submit-review-btn"><i class="fas fa-fire"></i> BLAZE YOUR REVIEW <i class="fas fa-fire"></i></button>
+            </div>
+
+            <section class="reviews-section">
+                <div class="section-header">
+                    <h2 style="color: #ff6666;"><i class="fas fa-comments"></i> FOODIE CHATTER 🔥</h2>
+                </div>
+                <div id="reviewsContainer" class="reviews-container"></div>
+            </section>
+        </main>
+        <footer style="text-align: center; margin-top: 3rem; padding: 1rem; color: #ff6666;">
+            <p>🔥 BLAZE SPOT - WHERE FOOD PASSION IGNITES 🔥</p>
+        </footer>
+    </div>
+
+    <script>
+        const restaurantsData = [
+            { id: 1, name: "BLAZE BIRYANI HOUSE", distanceKm: 0.4, rating: 4.8, budget: "affordable", foodtype: "nonveg", icon: "🍛", taste: 4.9, price: 4.3, ambience: 4.2, priceRange: "$200-$500" },
+            { id: 2, name: "GREEN FLAME VEG", distanceKm: 0.7, rating: 4.5, budget: "modern", foodtype: "veg", icon: "🥗", taste: 4.4, price: 4.2, ambience: 4.6, priceRange: "$500-$1000" },
+            { id: 3, name: "RED HOT CAFE", distanceKm: 0.9, rating: 4.6, budget: "modern", foodtype: "veg", icon: "☕", taste: 4.5, price: 4.0, ambience: 4.8, priceRange: "$500-$1000" },
+            { id: 4, name: "INFERNO GRILL", distanceKm: 1.2, rating: 4.9, budget: "premium", foodtype: "nonveg", icon: "🔥", taste: 4.9, price: 4.2, ambience: 4.7, priceRange: "$1000+" },
+            { id: 5, name: "SPICE TEMPLE VEG", distanceKm: 0.5, rating: 4.3, budget: "affordable", foodtype: "veg", icon: "🥑", taste: 4.3, price: 4.7, ambience: 4.1, priceRange: "$200-$500" },
+            { id: 6, name: "EMBER ROAST CAFE", distanceKm: 1.5, rating: 4.4, budget: "modern", foodtype: "veg", icon: "🍰", taste: 4.5, price: 4.1, ambience: 4.7, priceRange: "$500-$1000" }
+        ];
+
+        let userLat = null;
+        let allReviews = JSON.parse(localStorage.getItem("blaze_reviews") || '[]');
+        let currentBudget = "all";
+        let currentFoodtype = "all";
+        let currentMinRating = 0;
+
+        function renderRestaurants() {
+            let filtered = restaurantsData.filter(r => {
+                if (currentBudget !== "all" && r.budget !== currentBudget) return false;
+                if (currentFoodtype !== "all" && r.foodtype !== currentFoodtype) return false;
+                if (r.rating < currentMinRating) return false;
+                return true;
+            });
+
+            const container = document.getElementById("restaurantsList");
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="loading-placeholder" style="text-align:center;padding:2rem;">🔥 NO SPOTS MATCH YOUR FILTERS 🔥</div>`;
+                document.getElementById("restaurantCount").innerText = "";
+                return;
+            }
+
+            document.getElementById("restaurantCount").innerHTML = `<span style="color:#ff6666;">${filtered.length} BLAZING SPOTS NEARBY 🔥</span>`;
+            container.innerHTML = filtered.map(r => `
+                <div class="restaurant-card">
+                    <div class="card-img">${r.icon}</div>
+                    <div class="card-content" style="padding:1rem;">
+                        <div class="resto-name" style="font-size:1.3rem;font-weight:bold;color:#ff6666;">${r.name}</div>
+                        <div class="distance" style="margin:5px 0;"><i class="fas fa-location-dot"></i> ${r.distanceKm} KM AWAY</div>
+                        <div class="rating-badge" style="background:#330000;display:inline-block;padding:0.2rem 0.7rem;border-radius:20px;">⭐ ${r.rating}</div>
+                        <div class="detail-budget" style="margin-top:6px;">💰 ${r.priceRange} • ${r.foodtype === 'veg' ? '🌱 VEG' : '🍗 NON-VEG'}</div>
+                        <div style="font-size:0.8rem;margin-top:6px;">😋 ${r.taste} ⭐  💸 ${r.price} ⭐  🪑 ${r.ambience} ⭐</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderReviews() {
+            const container = document.getElementById("reviewsContainer");
+            if (allReviews.length === 0) {
+                container.innerHTML = `<div class="review-card" style="text-align:center;">✨ NO REVIEWS YET — BE THE FIRST TO IGNITE THE FLAME! ✨</div>`;
+                return;
+            }
+            container.innerHTML = [...allReviews].reverse().map(rev => {
+                const restaurant = restaurantsData.find(r => r.id === rev.restaurantId);
+                const avg = ((rev.taste + rev.price + rev.ambience)/3).toFixed(1);
+                return `
+                    <div class="review-card">
+                        <div style="display:flex;justify-content:space-between;align-items:center;">
+                            <strong style="color:#ff6666;">${rev.anonymous ? '🔥 ANONYMOUS FOODIE 🔥' : rev.reviewerName}</strong>
+                            <span>⭐ ${avg}</span>
+                        </div>
+                        <div style="font-size:0.8rem;color:#ff9999;">${restaurant?.name || 'Unknown'} • ${new Date(rev.timestamp).toLocaleString()}</div>
+                        <div style="margin:8px 0;">😋 ${rev.taste} ⭐ | 💸 ${rev.price} ⭐ | 🪑 ${rev.ambience} ⭐</div>
+                        <div style="font-style:italic;">“${rev.text}”</div>
+                        ${rev.photo ? `<img src="${rev.photo}" style="max-width:100px;margin-top:8px;border-radius:10px;border:1px solid #ff3333;">` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function addReview(restaurantId, reviewerName, taste, price, ambience, text, photo, anonymous) {
+            allReviews.push({
+                restaurantId: parseInt(restaurantId),
+                reviewerName: reviewerName || "Anonymous",
+                taste, price, ambience,
+                text: text,
+                photo: photo || null,
+                anonymous: anonymous,
+                timestamp: Date.now()
+            });
+            localStorage.setItem("blaze_reviews", JSON.stringify(allReviews));
+            renderReviews();
+        }
+
+        function initStarRating(containerId, callback) {
+            const stars = document.querySelectorAll(`#${containerId} span`);
+            stars.forEach(star => {
+                star.onclick = () => {
+                    const val = parseInt(star.dataset.value);
+                    stars.forEach((s, idx) => {
+                        if (idx < val) {
+                            s.innerHTML = "★";
+                            s.classList.add("active");
+                        } else {
+                            s.innerHTML = "☆";
+                            s.classList.remove("active");
+                        }
+                    });
+                    callback(val);
+                };
+            });
+        }
+
+        let tasteVal = 0, priceVal = 0, ambienceVal = 0;
+        initStarRating("tasteStars", v => tasteVal = v);
+        initStarRating("priceStars", v => priceVal = v);
+        initStarRating("ambienceStars", v => ambienceVal = v);
+
+        document.getElementById("getLocationBtn").onclick = () => {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    pos => {
+                        userLat = pos.coords.latitude;
+                        document.getElementById("locationStatus").innerHTML = "✅ LOCATION IGNITED! SHOWING SPOTS 🔥";
+                        renderRestaurants();
+                    },
+                    () => {
+                        document.getElementById("locationStatus").innerHTML = "⚠️ LOCATION DENIED — SHOWING DEMO SPOTS";
+                        renderRestaurants();
+                    }
+                );
+            } else {
+                document.getElementById("locationStatus").innerHTML = "❌ GEOLOCATION NOT SUPPORTED";
+                renderRestaurants();
+            }
+        };
+
+        document.querySelectorAll(".filter-budget").forEach(btn => {
+            btn.onclick = () => {
+                document.querySelectorAll(".filter-budget").forEach(b => b.classList.remove("active"));
+                btn.classList.add("active");
+                currentBudget = btn.dataset.budget;
+                renderRestaurants();
+            };
+        });
+
+        document.querySelectorAll(".food-box").forEach(box => {
+            box.onclick = () => {
+                document.querySelectorAll(".food-box").forEach(b => b.classList.remove("active"));
+                box.classList.add("active");
+                currentFoodtype = box.dataset.foodtype;
+                renderRestaurants();
+            };
+        });
+
+        document.getElementById("ratingFilter").onchange = e => {
+            currentMinRating = parseFloat(e.target.value);
+            renderRestaurants();
+        };
+
+        document.getElementById("resetFiltersBtn").onclick = () => {
+            currentBudget = "all";
+            currentFoodtype = "all";
+            currentMinRating = 0;
+            document.querySelectorAll(".filter-budget").forEach(b => b.classList.remove("active"));
+            document.querySelector(".filter-budget[data-budget='all']").classList.add("active");
+            document.querySelectorAll(".food-box").forEach(b => b.classList.remove("active"));
+            document.getElementById("ratingFilter").value = "0";
+            renderRestaurants();
+        };
+
+        document.getElementById("submitReviewBtn").onclick = () => {
+            const restId = document.getElementById("reviewRestaurantSelect").value;
+            if (!restId) { alert("SELECT A RESTAURANT!"); return; }
+            if (!tasteVal || !priceVal || !ambienceVal) { alert("GIVE ALL RATINGS (TASTE, PRICE, AMBIENCE)!"); return; }
+            const text = document.getElementById("reviewText").value.trim();
+            if (!text) { alert("WRITE A REVIEW!"); return; }
+            const reviewerName = document.getElementById("reviewerName").value.trim();
+            const anonymous = document.getElementById("anonymousCheck").checked;
+            const file = document.getElementById("reviewPhoto").files[0];
+            
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = e => {
+                    addReview(restId, reviewerName || (anonymous ? "" : reviewerName), tasteVal, priceVal, ambienceVal, text, e.target.result, anonymous);
+                    resetReviewForm();
+                };
+                reader.readAsDataURL(file);
+            } else {
+                addReview(restId, reviewerName || (anonymous ? "" : reviewerName), tasteVal, priceVal, ambienceVal, text, null, anonymous);
+                resetReviewForm();
+            }
+        };
+
+        function resetReviewForm() {
+            document.getElementById("reviewRestaurantSelect").value = "";
+            document.getElementById("reviewerName").value = "";
+            document.getElementById("reviewText").value = "";
+            document.getElementById("anonymousCheck").checked = false;
+            document.getElementById("reviewPhoto").value = "";
+            document.getElementById("photoPreview").innerHTML = "";
+            tasteVal = priceVal = ambienceVal = 0;
+            [document.getElementById("tasteStars"), document.getElementById("priceStars"), document.getElementById("ambienceStars")].forEach(starDiv => {
+                starDiv.querySelectorAll("span").forEach(s => { s.innerHTML = "☆"; s.classList.remove("active"); });
+            });
+        }
+
+        document.getElementById("reviewPhoto").onchange = e => {
+            const preview = document.getElementById("photoPreview");
+            if (e.target.files[0]) {
+                const reader = new FileReader();
+                reader.onload = ev => preview.innerHTML = `<img src="${ev.target.result}" style="max-width:100px;border-radius:10px;border:1px solid #ff3333;">`;
+                reader.readAsDataURL(e.target.files[0]);
+            } else preview.innerHTML = "";
+        };
+
+        function populateRestaurantSelect() {
+            const select = document.getElementById("reviewRestaurantSelect");
+            select.innerHTML = '<option value="">🔥 SELECT A RESTAURANT 🔥</option>' + restaurantsData.map(r => `<option value="${r.id}">${r.name} (${r.priceRange})</option>`).join('');
+        }
+
+        populateRestaurantSelect();
+        renderReviews();
+        renderRestaurants();
+    </script>
+</body>
+</html>

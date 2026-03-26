@@ -1,0 +1,569 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(135deg, #0a0000 0%, #1a0000 50%, #0a0000 100%);
+    color: #fff;
+    overflow-x: hidden;
+    position: relative;
+}
+
+/* Animated 3D Background Effect */
+body::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle at 20% 50%, rgba(255,0,0,0.15) 0%, transparent 50%),
+                repeating-linear-gradient(45deg, rgba(255,0,0,0.05) 0px, rgba(255,0,0,0.05) 2px, transparent 2px, transparent 8px);
+    pointer-events: none;
+    z-index: 0;
+    animation: bgPulse 8s ease-in-out infinite;
+}
+
+@keyframes bgPulse {
+    0%, 100% { opacity: 0.5; }
+    50% { opacity: 1; }
+}
+
+.app-container {
+    position: relative;
+    z-index: 1;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 1rem 2rem 2rem;
+}
+
+/* 3D Header */
+header {
+    background: rgba(0, 0, 0, 0.85);
+    backdrop-filter: blur(10px);
+    border-radius: 20px;
+    padding: 1.5rem 2rem;
+    margin-bottom: 2rem;
+    border: 1px solid rgba(255, 0, 0, 0.3);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.5), 0 0 20px rgba(255,0,0,0.3);
+    transform-style: preserve-3d;
+    transform: perspective(1000px) rotateX(2deg);
+    transition: transform 0.3s;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+header:hover {
+    transform: perspective(1000px) rotateX(0deg);
+    box-shadow: 0 25px 50px rgba(255,0,0,0.4);
+}
+
+.logo-area {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.logo-icon {
+    font-size: 2.5rem;
+    color: #ff3333;
+    filter: drop-shadow(0 0 15px rgba(255,0,0,0.6));
+    animation: float 3s ease-in-out infinite;
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-5px); }
+}
+
+.logo-area h1 {
+    font-size: 2.5rem;
+    font-weight: 900;
+    font-family: 'Orbitron', monospace;
+    background: linear-gradient(135deg, #ff3333, #cc0000, #ff6666);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    text-shadow: 0 0 20px rgba(255,0,0,0.5);
+    letter-spacing: 2px;
+}
+
+.tagline {
+    font-size: 0.85rem;
+    background: rgba(255,0,0,0.2);
+    padding: 0.3rem 1rem;
+    border-radius: 20px;
+    color: #ff6666;
+    font-weight: 500;
+    border: 1px solid rgba(255,0,0,0.3);
+}
+
+.location-btn {
+    background: linear-gradient(135deg, #ff3333, #cc0000);
+    border: none;
+    padding: 0.8rem 1.8rem;
+    border-radius: 50px;
+    color: white;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s;
+    box-shadow: 0 5px 20px rgba(255,0,0,0.4);
+    font-family: 'Orbitron', monospace;
+}
+
+.location-btn:hover {
+    transform: scale(1.05);
+    box-shadow: 0 8px 30px rgba(255,0,0,0.6);
+}
+
+.location-status {
+    margin-top: 8px;
+    font-size: 0.8rem;
+    color: #ff9999;
+    text-align: center;
+}
+
+/* Filters Panel - 3D Style */
+.filters-panel {
+    background: rgba(0, 0, 0, 0.8);
+    backdrop-filter: blur(10px);
+    border-radius: 20px;
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+    border: 1px solid rgba(255,0,0,0.4);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    transform-style: preserve-3d;
+    transform: translateZ(10px);
+}
+
+.filters-panel h3 {
+    font-size: 1.3rem;
+    margin-bottom: 1rem;
+    color: #ff6666;
+    font-family: 'Orbitron', monospace;
+}
+
+.filter-group {
+    margin-bottom: 1.2rem;
+    padding: 0.8rem;
+    background: rgba(255,0,0,0.05);
+    border-radius: 15px;
+}
+
+.filter-group label {
+    font-weight: 700;
+    margin-right: 1rem;
+    display: inline-block;
+    min-width: 100px;
+    color: #ff9999;
+}
+
+.budget-btns {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+}
+
+.filter-budget {
+    background: rgba(30, 0, 0, 0.8);
+    border: 1px solid #ff3333;
+    padding: 0.5rem 1.2rem;
+    border-radius: 25px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+    color: #fff;
+    font-family: 'Poppins', sans-serif;
+}
+
+.filter-budget.active {
+    background: linear-gradient(135deg, #ff3333, #cc0000);
+    box-shadow: 0 0 15px rgba(255,0,0,0.5);
+    border-color: #ff6666;
+}
+
+/* Food Type Boxes */
+.food-boxes {
+    display: flex;
+    gap: 1.5rem;
+    margin-top: 0.5rem;
+}
+
+.food-box {
+    flex: 1;
+    background: linear-gradient(135deg, rgba(255,0,0,0.1), rgba(0,0,0,0.8));
+    border: 2px solid #ff3333;
+    border-radius: 15px;
+    padding: 1rem;
+    cursor: pointer;
+    transition: all 0.3s;
+    text-align: center;
+}
+
+.food-box.active {
+    background: linear-gradient(135deg, rgba(255,51,51,0.3), rgba(204,0,0,0.2));
+    border-color: #ff6666;
+    box-shadow: 0 0 20px rgba(255,0,0,0.4);
+    transform: scale(1.02);
+}
+
+.food-box h4 {
+    font-size: 1.2rem;
+    margin-bottom: 0.5rem;
+    color: #ff6666;
+}
+
+.dish-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.8rem;
+    justify-content: center;
+}
+
+.dish-tag {
+    background: rgba(255,0,0,0.2);
+    padding: 0.3rem 0.8rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    color: #ff9999;
+}
+
+#ratingFilter {
+    background: #330000;
+    border: 1px solid #ff3333;
+    color: white;
+    padding: 0.5rem 1rem;
+    border-radius: 10px;
+    font-family: 'Poppins', sans-serif;
+    cursor: pointer;
+}
+
+.reset-filters {
+    background: rgba(255,0,0,0.2);
+    border: 1px solid #ff3333;
+    padding: 0.5rem 1rem;
+    border-radius: 25px;
+    color: #ff6666;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.3s;
+}
+
+.reset-filters:hover {
+    background: rgba(255,0,0,0.4);
+    transform: scale(0.98);
+}
+
+/* Restaurant Cards - 3D */
+.restaurants-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1.5rem;
+    margin-top: 1rem;
+}
+
+.restaurant-card {
+    background: linear-gradient(135deg, rgba(20,0,0,0.9), rgba(0,0,0,0.9));
+    border-radius: 20px;
+    overflow: hidden;
+    transition: all 0.4s;
+    border: 1px solid rgba(255,0,0,0.3);
+    transform-style: preserve-3d;
+    transform: translateZ(0);
+    cursor: pointer;
+}
+
+.restaurant-card:hover {
+    transform: translateY(-10px) rotateX(5deg);
+    box-shadow: 0 20px 40px rgba(255,0,0,0.3);
+    border-color: #ff3333;
+}
+
+.card-img {
+    height: 160px;
+    background: linear-gradient(135deg, #ff3333, #660000);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 4rem;
+    position: relative;
+    overflow: hidden;
+}
+
+.card-img::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(255,255,255,0.2) 0%, transparent 70%);
+    animation: rotate 8s linear infinite;
+}
+
+@keyframes rotate {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+.card-content {
+    padding: 1rem;
+}
+
+.resto-name {
+    font-size: 1.3rem;
+    font-weight: bold;
+    color: #ff6666;
+    margin-bottom: 0.5rem;
+}
+
+.distance {
+    margin: 5px 0;
+    font-size: 0.9rem;
+    color: #ff9999;
+}
+
+.rating-badge {
+    background: #330000;
+    display: inline-block;
+    padding: 0.2rem 0.7rem;
+    border-radius: 20px;
+    font-size: 0.9rem;
+}
+
+.detail-budget {
+    margin-top: 6px;
+    font-size: 0.85rem;
+    color: #ff9999;
+}
+
+/* Attractive Review Box */
+.review-submission-box {
+    background: linear-gradient(135deg, rgba(255,0,0,0.1), rgba(0,0,0,0.9));
+    border-radius: 25px;
+    padding: 2rem;
+    margin: 2rem 0;
+    border: 2px solid #ff3333;
+    box-shadow: 0 0 30px rgba(255,0,0,0.3);
+    animation: glowPulse 2s ease-in-out infinite;
+}
+
+@keyframes glowPulse {
+    0%, 100% { box-shadow: 0 0 20px rgba(255,0,0,0.3); }
+    50% { box-shadow: 0 0 40px rgba(255,0,0,0.6); }
+}
+
+.review-submission-box h3 {
+    font-size: 1.8rem;
+    margin-bottom: 1.5rem;
+    text-align: center;
+    font-family: 'Orbitron', monospace;
+    color: #ff6666;
+}
+
+.review-form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+}
+
+.full-width {
+    grid-column: span 2;
+}
+
+.review-form-grid input, 
+.review-form-grid select, 
+.review-form-grid textarea {
+    background: rgba(0,0,0,0.7);
+    border: 1px solid #ff3333;
+    padding: 0.8rem;
+    border-radius: 12px;
+    color: white;
+    font-family: 'Poppins', sans-serif;
+}
+
+.review-form-grid textarea {
+    grid-column: span 2;
+    resize: vertical;
+}
+
+.rating-group {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.star-input {
+    display: flex;
+    gap: 0.3rem;
+}
+
+.star-input span {
+    font-size: 1.5rem;
+    cursor: pointer;
+    color: #666;
+    transition: 0.2s;
+}
+
+.star-input span.active {
+    color: #ff3333;
+    text-shadow: 0 0 10px #ff3333;
+}
+
+.checkbox-label, .file-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+    background: rgba(255,0,0,0.1);
+    padding: 0.5rem 1rem;
+    border-radius: 25px;
+    border: 1px solid #ff3333;
+}
+
+.file-label:hover {
+    background: rgba(255,0,0,0.3);
+}
+
+.submit-review-btn {
+    background: linear-gradient(135deg, #ff3333, #cc0000);
+    border: none;
+    padding: 1rem;
+    border-radius: 50px;
+    color: white;
+    font-weight: bold;
+    font-size: 1.1rem;
+    cursor: pointer;
+    transition: 0.3s;
+    margin-top: 1rem;
+    width: 100%;
+    font-family: 'Orbitron', monospace;
+}
+
+.submit-review-btn:hover {
+    transform: scale(1.02);
+    box-shadow: 0 0 20px rgba(255,0,0,0.5);
+}
+
+.reviews-section {
+    margin-top: 2rem;
+}
+
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-bottom: 1rem;
+}
+
+.section-header h2 {
+    color: #ff6666;
+    font-family: 'Orbitron', monospace;
+}
+
+.reviews-container {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    max-height: 500px;
+    overflow-y: auto;
+}
+
+.review-card {
+    background: rgba(0,0,0,0.7);
+    border-left: 5px solid #ff3333;
+    border-radius: 15px;
+    padding: 1rem;
+    transition: 0.3s;
+}
+
+.review-card:hover {
+    transform: translateX(10px);
+    background: rgba(255,0,0,0.1);
+}
+
+.loading-placeholder {
+    text-align: center;
+    padding: 2rem;
+    color: #ff9999;
+}
+
+footer {
+    text-align: center;
+    margin-top: 3rem;
+    padding: 1rem;
+    color: #ff6666;
+    border-top: 1px solid rgba(255,0,0,0.3);
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .app-container {
+        padding: 1rem;
+    }
+    
+    header {
+        flex-direction: column;
+        text-align: center;
+        gap: 1rem;
+    }
+    
+    .review-form-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .review-form-grid textarea,
+    .full-width {
+        grid-column: span 1;
+    }
+    
+    .food-boxes {
+        flex-direction: column;
+    }
+    
+    .budget-btns {
+        display: flex;
+        flex-wrap: wrap;
+        margin-top: 0.5rem;
+    }
+    
+    .filter-group label {
+        display: block;
+        margin-bottom: 0.5rem;
+    }
+    
+    .logo-area h1 {
+        font-size: 1.8rem;
+    }
+    
+    .review-submission-box h3 {
+        font-size: 1.3rem;
+    }
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #1a0000;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #ff3333;
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #ff6666;
+}

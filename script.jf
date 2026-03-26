@@ -1,0 +1,229 @@
+// Restaurant Database
+const restaurantsData = [
+    { id: 1, name: "BLAZE BIRYANI HOUSE", distanceKm: 0.4, rating: 4.8, budget: "affordable", foodtype: "nonveg", icon: "🍛", taste: 4.9, price: 4.3, ambience: 4.2, priceRange: "$200-$500" },
+    { id: 2, name: "GREEN FLAME VEG", distanceKm: 0.7, rating: 4.5, budget: "modern", foodtype: "veg", icon: "🥗", taste: 4.4, price: 4.2, ambience: 4.6, priceRange: "$500-$1000" },
+    { id: 3, name: "RED HOT CAFE", distanceKm: 0.9, rating: 4.6, budget: "modern", foodtype: "veg", icon: "☕", taste: 4.5, price: 4.0, ambience: 4.8, priceRange: "$500-$1000" },
+    { id: 4, name: "INFERNO GRILL", distanceKm: 1.2, rating: 4.9, budget: "premium", foodtype: "nonveg", icon: "🔥", taste: 4.9, price: 4.2, ambience: 4.7, priceRange: "$1000+" },
+    { id: 5, name: "SPICE TEMPLE VEG", distanceKm: 0.5, rating: 4.3, budget: "affordable", foodtype: "veg", icon: "🥑", taste: 4.3, price: 4.7, ambience: 4.1, priceRange: "$200-$500" },
+    { id: 6, name: "EMBER ROAST CAFE", distanceKm: 1.5, rating: 4.4, budget: "modern", foodtype: "veg", icon: "🍰", taste: 4.5, price: 4.1, ambience: 4.7, priceRange: "$500-$1000" }
+];
+
+// State Variables
+let userLat = null;
+let userLon = null;
+let allReviews = [];
+let currentBudget = "all";
+let currentFoodtype = "all";
+let currentMinRating = 0;
+
+// Rating Values
+let tasteVal = 0, priceVal = 0, ambienceVal = 0;
+
+// Load saved reviews from localStorage
+function loadSavedReviews() {
+    const saved = localStorage.getItem("blaze_reviews");
+    if (saved) {
+        try {
+            allReviews = JSON.parse(saved);
+        } catch(e) {
+            allReviews = [];
+        }
+    }
+    
+    // Add sample review if empty
+    if (allReviews.length === 0) {
+        allReviews = [{
+            restaurantId: 1,
+            reviewerName: "BLAZE FOODIE",
+            taste: 5,
+            price: 4,
+            ambience: 5,
+            text: "Best biryani near campus 🔥 Absolute fire! Must try the Chicken Biryani!",
+            photo: null,
+            anonymous: false,
+            timestamp: Date.now() - 86400000
+        }];
+        localStorage.setItem("blaze_reviews", JSON.stringify(allReviews));
+    }
+}
+
+// Render Restaurants with Filters
+function renderRestaurants() {
+    let filtered = restaurantsData.filter(r => {
+        if (currentBudget !== "all" && r.budget !== currentBudget) return false;
+        if (currentFoodtype !== "all" && r.foodtype !== currentFoodtype) return false;
+        if (r.rating < currentMinRating) return false;
+        return true;
+    });
+
+    const container = document.getElementById("restaurantsList");
+    const countSpan = document.getElementById("restaurantCount");
+    
+    if (filtered.length === 0) {
+        container.innerHTML = `<div class="loading-placeholder">🔥 NO SPOTS MATCH YOUR FILTERS 🔥</div>`;
+        countSpan.innerHTML = "";
+        return;
+    }
+
+    countSpan.innerHTML = `<span style="color:#ff6666;">${filtered.length} BLAZING SPOTS NEARBY 🔥</span>`;
+    container.innerHTML = filtered.map(r => `
+        <div class="restaurant-card">
+            <div class="card-img">${r.icon}</div>
+            <div class="card-content">
+                <div class="resto-name">${r.name}</div>
+                <div class="distance"><i class="fas fa-location-dot"></i> ${r.distanceKm} KM AWAY</div>
+                <div class="rating-badge">⭐ ${r.rating}</div>
+                <div class="detail-budget">💰 ${r.priceRange} • ${r.foodtype === 'veg' ? '🌱 VEG' : '🍗 NON-VEG'}</div>
+                <div style="font-size:0.8rem; margin-top:6px;">😋 ${r.taste} ⭐  💸 ${r.price} ⭐  🪑 ${r.ambience} ⭐</div>
+            </div>
+        </div>
+    `).join('');
+}
+
+// Render Reviews
+function renderReviews() {
+    const container = document.getElementById("reviewsContainer");
+    if (allReviews.length === 0) {
+        container.innerHTML = `<div class="review-card" style="text-align:center;">✨ NO REVIEWS YET — BE THE FIRST TO IGNITE THE FLAME! ✨</div>`;
+        return;
+    }
+    
+    container.innerHTML = [...allReviews].reverse().map(rev => {
+        const restaurant = restaurantsData.find(r => r.id === rev.restaurantId);
+        const avg = ((rev.taste + rev.price + rev.ambience) / 3).toFixed(1);
+        const displayName = rev.anonymous ? '🔥 ANONYMOUS FOODIE 🔥' : rev.reviewerName;
+        return `
+            <div class="review-card">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap;">
+                    <strong style="color:#ff6666;">${displayName}</strong>
+                    <span>⭐ ${avg}</span>
+                </div>
+                <div style="font-size:0.8rem; color:#ff9999; margin-top:5px;">
+                    ${restaurant?.name || 'Unknown'} • ${new Date(rev.timestamp).toLocaleString()}
+                </div>
+                <div style="margin:8px 0;">😋 ${rev.taste} ⭐ | 💸 ${rev.price} ⭐ | 🪑 ${rev.ambience} ⭐</div>
+                <div style="font-style:italic;">“${escapeHtml(rev.text)}”</div>
+                ${rev.photo ? `<img src="${rev.photo}" style="max-width:100px; margin-top:8px; border-radius:10px; border:1px solid #ff3333;">` : ''}
+            </div>
+        `;
+    }).join('');
+}
+
+// Helper function to escape HTML
+function escapeHtml(str) {
+    if (!str) return '';
+    return str.replace(/[&<>]/g, function(m) {
+        if (m === '&') return '&amp;';
+        if (m === '<') return '&lt;';
+        if (m === '>') return '&gt;';
+        return m;
+    });
+}
+
+// Add Review
+function addReview(restaurantId, reviewerName, taste, price, ambience, text, photo, anonymous) {
+    allReviews.push({
+        restaurantId: parseInt(restaurantId),
+        reviewerName: reviewerName || "Anonymous",
+        taste: taste,
+        price: price,
+        ambience: ambience,
+        text: text,
+        photo: photo || null,
+        anonymous: anonymous,
+        timestamp: Date.now()
+    });
+    localStorage.setItem("blaze_reviews", JSON.stringify(allReviews));
+    renderReviews();
+}
+
+// Reset Review Form
+function resetReviewForm() {
+    document.getElementById("reviewRestaurantSelect").value = "";
+    document.getElementById("reviewerName").value = "";
+    document.getElementById("reviewText").value = "";
+    document.getElementById("anonymousCheck").checked = false;
+    document.getElementById("reviewPhoto").value = "";
+    document.getElementById("photoPreview").innerHTML = "";
+    
+    tasteVal = priceVal = ambienceVal = 0;
+    
+    // Reset star ratings
+    const starContainers = ["tasteStars", "priceStars", "ambienceStars"];
+    starContainers.forEach(containerId => {
+        document.querySelectorAll(`#${containerId} span`).forEach(s => {
+            s.innerHTML = "☆";
+            s.classList.remove("active");
+        });
+    });
+}
+
+// Initialize Star Rating System
+function initStarRating(containerId, callback) {
+    const stars = document.querySelectorAll(`#${containerId} span`);
+    stars.forEach(star => {
+        star.onclick = () => {
+            const val = parseInt(star.dataset.value);
+            stars.forEach((s, idx) => {
+                if (idx < val) {
+                    s.innerHTML = "★";
+                    s.classList.add("active");
+                } else {
+                    s.innerHTML = "☆";
+                    s.classList.remove("active");
+                }
+            });
+            callback(val);
+        };
+    });
+}
+
+// Populate Restaurant Select Dropdown
+function populateRestaurantSelect() {
+    const select = document.getElementById("reviewRestaurantSelect");
+    select.innerHTML = '<option value="">🔥 SELECT A RESTAURANT 🔥</option>' + 
+        restaurantsData.map(r => `<option value="${r.id}">${r.name} (${r.priceRange})</option>`).join('');
+}
+
+// Setup File Upload Preview
+function setupFileUpload() {
+    const fileInput = document.getElementById("reviewPhoto");
+    const fileLabel = document.querySelector(".file-label");
+    
+    fileLabel.addEventListener("click", () => {
+        fileInput.click();
+    });
+    
+    fileInput.addEventListener("change", (e) => {
+        const preview = document.getElementById("photoPreview");
+        if (e.target.files && e.target.files[0]) {
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                preview.innerHTML = `<img src="${ev.target.result}" style="max-width:100px; border-radius:10px; border:1px solid #ff3333;">`;
+            };
+            reader.readAsDataURL(e.target.files[0]);
+        } else {
+            preview.innerHTML = "";
+        }
+    });
+}
+
+// Event Listeners Setup
+function setupEventListeners() {
+    // Location Button
+    document.getElementById("getLocationBtn").addEventListener("click", () => {
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    userLat = position.coords.latitude;
+                    userLon = position.coords.longitude;
+                    document.getElementById("locationStatus").innerHTML = "✅ LOCATION IGNITED! SHOWING SPOTS 🔥";
+                    renderRestaurants();
+                },
+                (error) => {
+                    document.getElementById("locationStatus").innerHTML = "⚠️ LOCATION DENIED — SHOWING DEMO SPOTS";
+                    renderRestaurants();
+                }
+            );
+        } else {
+            document.getElementById("locationStatus").innerHTML
